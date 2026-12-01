@@ -168,6 +168,10 @@ _sync_luci_lib_docker() {
         cd "$BUILD_DIR"
         echo "luci-lib-docker 同步完成"
     fi
+
+    if [ -f "$lib_path/Makefile" ]; then
+        sed -i 's/^PKG_VERSION:=v/PKG_VERSION:=/' "$lib_path/Makefile"
+    fi
 }
 
 update_dockerman() {
@@ -196,6 +200,10 @@ update_dockerman() {
         cd .. || return
         \rm -rf dockerman
         cd "$BUILD_DIR"
+
+        if [ -f "$path/Makefile" ]; then
+            sed -i 's/^PKG_VERSION:=v/PKG_VERSION:=/' "$path/Makefile"
+        fi
 
         echo "dockerman 更新完成"
     fi

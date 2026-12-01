@@ -106,16 +106,17 @@ update_ath11k_fw() {
             mv -f "$new_mk" "$makefile" || exit 1
         ) || return 1
 
-        if [ -f "$ipq60_target" ]; then
-            sed -i 's/ath11k-firmware-ipq6018\([^-[:alnum:]_]\|$\)/ath11k-firmware-ipq6018-ddwrt\1/g' "$ipq60_target"
-        fi
+        local mk_file
+        local updated_mk=0
+        for mk_file in "$ipq60_target" "$ipq807_target" "$BUILD_DIR/target/linux/qualcommax/image/"*.mk; do
+            if [ -f "$mk_file" ]; then
+                sed -i 's/ath11k-firmware-\(ipq6018\|ipq8074\|qcn9074\)\([^-[:alnum:]_]\|$\)/ath11k-firmware-\1-ddwrt\2/g' "$mk_file"
+                updated_mk=1
+            fi
+        done
 
-        if [ -f "$ipq807_target" ]; then
-            sed -i 's/ath11k-firmware-ipq8074\([^-[:alnum:]_]\|$\)/ath11k-firmware-ipq8074-ddwrt\1/g' "$ipq807_target"
-        fi
-
-        if [ -f "$ipq60_target" ] || [ -f "$ipq807_target" ]; then
-            echo "已同步 ipq60xx/ipq807x ath11k 固件依赖为 ddwrt 包名。"
+        if [ "$updated_mk" -eq 1 ]; then
+            echo "已同步 qualcommax ath11k 固件依赖为 ddwrt 包名。"
         fi
     fi
 }
@@ -232,7 +233,7 @@ fix_openssl_ktls() {
 fix_opkg_check() {
     local patch_file="$BASE_PATH/patches/001-fix-provides-version-parsing.patch"
     local opkg_dir="$BUILD_DIR/package/system/opkg"
-    if [ -f "$patch_file" ]; then
+    if [ -f "$patch_file" ] && [ -d "$opkg_dir" ]; then
         install -Dm644 "$patch_file" "$opkg_dir/patches/001-fix-provides-version-parsing.patch"
     fi
 }

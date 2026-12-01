@@ -101,6 +101,7 @@ stage_pre_install_source_fixes() {
     update_mosdns_deconfig
     fix_netwiz_permissions
     update_oaf_deconfig
+    fix_oaf_acl_conflict
     add_timecontrol
     add_quickfile
     update_lucky

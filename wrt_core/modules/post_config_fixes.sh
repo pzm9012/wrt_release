@@ -14,7 +14,18 @@ remove_uhttpd_dependency() {
 }
 
 sync_x86_64_distfeeds() {
-    local distfeeds_path="$BUILD_ROOT/package/emortal/default-settings/files/99-distfeeds.conf"
+    local config_path="$BUILD_ROOT/.config"
+    local emortal_def_dir="$BUILD_ROOT/package/emortal/default-settings"
+    local distfeeds_path="$emortal_def_dir/files/99-distfeeds.conf"
+
+    if [ -f "$config_path" ] && grep -qE "^CONFIG_USE_APK=y$" "$config_path"; then
+        rm -f "$distfeeds_path"
+        if [ -f "$emortal_def_dir/Makefile" ]; then
+            sed -i '/99-distfeeds\.conf/d' "$emortal_def_dir/Makefile"
+        fi
+        return 0
+    fi
+
     if grep -qE "^CONFIG_TARGET_x86_64=y" "$CONFIG_FILE"; then
         if [ -d "${distfeeds_path%/*}" ] && [ -f "$distfeeds_path" ]; then
             sed -i 's/aarch64_cortex-a53/x86_64/g' "$distfeeds_path"

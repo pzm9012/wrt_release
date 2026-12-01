@@ -170,3 +170,12 @@ for mode in config_preview container; do
     [[ ! -e "$RECORD" ]]
 done
 echo "PASS: missing base configuration fails before preview or container work"
+mv "$BASE.saved" "$BASE"
+
+printf 'CONFIG_TARGET_x86_64=y\nCONFIG_USE_APK=y\n' >"$PROJECT/wrt_core/deconfig/fixture_apk.config"
+cp "$PROJECT/wrt_core/compilecfg/fixture.ini" "$PROJECT/wrt_core/compilecfg/fixture_apk.ini"
+printf '\t$(INSTALL_DATA) ./files/99-distfeeds.conf $(1)/etc/99-distfeeds.conf\n' >"$PROJECT/action_build/package/emortal/default-settings/Makefile"
+run_debug fixture_apk
+[[ ! -e "$PROJECT/action_build/package/emortal/default-settings/files/99-distfeeds.conf" ]]
+! grep -q '99-distfeeds.conf' "$PROJECT/action_build/package/emortal/default-settings/Makefile"
+echo "PASS: CONFIG_USE_APK=y cleans up opkg distfeeds injection"

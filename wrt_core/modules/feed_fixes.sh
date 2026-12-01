@@ -165,6 +165,13 @@ fix_netwiz_permissions() {
     done
 }
 
+fix_oaf_acl_conflict() {
+    local mk_path="$(get_custom_feed_worktree_dir)/open-app-filter/Makefile"
+    if [ -f "$mk_path" ]; then
+        sed -i 's|\(\./files/luci-app-oaf\.json \$(1)/usr/share/rpcd/acl\.d/\)[[:space:]]*$|\1appfilter.json|' "$mk_path"
+    fi
+}
+
 update_oaf_deconfig() {
     local init_path="$(get_custom_feed_worktree_dir)/open-app-filter/files/appfilter.init"
 
